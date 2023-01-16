@@ -13,3 +13,5 @@ In practice I understand this to mean:
 - If you do, you must tell people what you changed (git history is fine)
 - Letting people use this over a network (e.g. on a website) doesn't let you get out of distributing the source under AGPL-3.0
 - I'm not your supplier: there is no warranty or guaranteed support
+
+This wiki is considered a part of TeaL and is therefore under an identical license
