@@ -2,6 +2,9 @@
 
 # How it works
 
+- [How is state represented?](./State)
+- [How is SQL used?](./SQL)
+
 # Licensing
 
 TeaL is licensed under GNU AGPL-3.0
