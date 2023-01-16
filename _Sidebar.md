@@ -1,5 +1,11 @@
 # Using TeaL
 
+## As a TUI
+
+- [Getting started](./TUI-usage)
+
+## As a CLI
+
 # How it works
 
 - [How is state represented?](./State)
