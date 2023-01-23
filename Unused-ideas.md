@@ -108,3 +108,36 @@ pub fn search(term: &str, tasks: Vec<Task>) -> Vec<Task> {
 This is less efficient than the Rust default sorting algorithm (which is based on merge sort but better optimized), and relies on, for example, converting between Vec and VecDeque (in order to use `pop_front`). Because of this, using Rust's builtin method is better here
 
 (see also [StackOverflow: "What sorting algorithm does Rust's built-in `sort` use?"](https://stackoverflow.com/questions/54852554/what-sorting-algorithm-does-rusts-built-in-sort-use), [Rust's "sort" source code](https://github.com/rust-lang/rust/blob/5f60208ba11171c249284f8fe0ea6b3e9b63383c/src/liballoc/slice.rs#L841-L980), [Rust's "sort" documentation](https://doc.rust-lang.org/std/primitive.slice.html#method.sort))
+
+#### Using sort in SQL
+
+SQL can sort too, the query I currently use to fetch all my tasks from the database looks like this
+
+```rust
+    pub async fn list_tasks(&mut self) -> Result<Vec<Task>, Error> {
+        sqlx::query_as!(Task, "SELECT * FROM tasks")
+            .fetch_all(&mut self.connection)
+            .await
+    }
+```
+
+with the actual SQL run being only
+
+```sql
+SELECT * FROM tasks
+```
+
+Were it desirable, I could sort here instead. For example, to sort by the task ID I could run
+
+```sql
+SELECT * FROM tasks ORDER BY id
+```
+
+I rejected this as an idea for uniformity and flexibility. It is possible sorting in-sql would be more efficient as it could allow use of an index
+
+> When doing an indexed lookup of a row, the usual procedure is to do a binary search on the index to find the index entry, then extract the [rowid](https://www.sqlite.org/lang_createtable.html#rowid) from the index and use that [rowid](https://www.sqlite.org/lang_createtable.html#rowid) to do a binary search on the original table. Thus a typical indexed lookup involves two binary searches. If, however, all columns that were to be fetched from the table are already available in the index itself, SQLite will use the values contained in the index and will never look up the original table row. This saves one binary search for each row and **can make many queries run twice as fast**.
+> When an index contains all of the data needed for a query and when the original table never needs to be consulted, we call that index a "covering index".
+> **SQLite attempts to use an index to satisfy the ORDER BY clause of a query when possible**. When faced with the choice of using an index to satisfy WHERE clause constraints or satisfying an ORDER BY clause, SQLite does the same cost analysis described above and **chooses the index that it believes will result in the fastest answer**.
+- [SQLite's page on optimizations](https://www.sqlite.org/optoverview.html"), headings 9 and 10, emphasis mine
+
+however use of this would limit my ability to sort by conditions not contained in my database greatly. The prior example of searching works well here: SQLite does not implement a fuzzy searching algorithm so it would be impossible for me to use this sorting method for all cases
