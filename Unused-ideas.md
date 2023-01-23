@@ -185,3 +185,33 @@ pub struct Task {
 ```
 
 Notice that `sqlx::query_as` no longer has an `!` after it. This means that it is no longer checked against my development database at compile time, introducing the possibility of runtime errors.
+
+## Searching through tasks
+
+Careful consideration was also given to using [the `fuzzy_matcher` crate](https://github.com/lotabout/fuzzy-matcher) for searching
+
+```rust
+use fuzzy_matcher::{FuzzyMatcher, skim::SkimMatcherV2};
+
+pub fn search(term: &str, tasks: Vec<Task>) -> Vec<Task> {
+    let matcher = SkimMatcherV2::default();
+
+    let mut scored_tasks = tasks.into_iter()
+        .filter_map(|task| matcher.fuzzy_match(&task.description, term).map(|score| (task, score)))
+        .collect::<Vec<(Task, i64)>>();
+
+    scored_tasks.sort_by_key(|scored_task| scored_task.1);
+
+    scored_tasks.into_iter().map(|scored_task| scored_task.0).collect()
+}
+```
+
+Fuzzy matcher is efficient: [it uses a modified version of the Smith-Waterman algorithm](https://github.com/lotabout/fuzzy-matcher#skim-v2) to have `O(mn)` time and space complexity so for short search strings it does not many operations even with large task lists. It provides a "score" of how close tasks are giving me a quick and easy way to sort by the best. It was considered better to use this already established and stable algorithm and crate for fuzzy searching rather than implement my own solution.
+
+### Alternative implementations
+
+#### A custom search score implementation
+
+```
+
+(see also: [Wikipedia: "Smith-Waterman algorithm"](https://en.wikipedia.org/wiki/Smith%E2%80%93Waterman_algorithm))
