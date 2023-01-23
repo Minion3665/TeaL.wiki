@@ -107,4 +107,4 @@ pub fn search(term: &str, tasks: Vec<Task>) -> Vec<Task> {
 
 This is less efficient than the Rust default sorting algorithm (which is based on merge sort but better optimized), and relies on, for example, converting between Vec and VecDeque (in order to use `pop_front`). Because of this, using Rust's builtin method is better here
 
-(see also https://stackoverflow.com/questions/54852554/what-sorting-algorithm-does-rusts-built-in-sort-use, https://github.com/rust-lang/rust/blob/5f60208ba11171c249284f8fe0ea6b3e9b63383c/src/liballoc/slice.rs#L841-L980, https://doc.rust-lang.org/std/primitive.slice.html#method.sort)
+(see also [StackOverflow: "What sorting algorithm does Rust's built-in `sort` use?"](https://stackoverflow.com/questions/54852554/what-sorting-algorithm-does-rusts-built-in-sort-use), [Rust's "sort" source code](https://github.com/rust-lang/rust/blob/5f60208ba11171c249284f8fe0ea6b3e9b63383c/src/liballoc/slice.rs#L841-L980), [Rust's "sort" documentation](https://doc.rust-lang.org/std/primitive.slice.html#method.sort))
