@@ -10,6 +10,7 @@
 
 - [How is state represented?](./State)
 - [How is SQL used?](./SQL)
+- [What implementation decisions were made?](./Unused-ideas)
 
 # Licensing
 
