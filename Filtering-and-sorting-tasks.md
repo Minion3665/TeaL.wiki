@@ -24,7 +24,7 @@ For example, for these tasks
 Searching for "thank" will show you "**Thank** you for using TeaL" at the top and "**Th**is is **an**other tas**k**" below
 ![image](https://user-images.githubusercontent.com/34243578/214021053-d770bba4-36b2-403d-aa35-34b465ed8ecf.png)
 
-All other tasks are hidden, as they don't match your search closely enough
+All other tasks are hidden, as they don't match the search closely enough. Pressing `<ENTER>` keeps the search active but returns to the task list. Pressing `<ESCAPE>` when searching will clear the search and return to the task list
 
 ### Regex search, filtering non-matches
 
