@@ -41,15 +41,15 @@ We could implement merge sort like this:
 ```rust
 use std::collections::VecDeque;
 
-fn merge<T, F>(comparison: F, first: Vec<T>, second: Vec<T>) -> Vec<T> 
-    where F: Fn(T, T) -> i64 {
+fn merge<T, F>(comparison: &F, first: Vec<T>, second: Vec<T>) -> Vec<T> 
+    where F: Fn(T, T) -> i64, T: Clone {
         let mut sorted: Vec<T> = Vec::new();
 
         let mut first = VecDeque::from(first);
         let mut second = VecDeque::from(second);
 
         while first.len() > 0 && second.len() > 0 {
-            if comparison(first[0], second[0]) >= 0 {
+            if comparison(first[0].clone(), second[0].clone()) >= 0 {
                 sorted.push(first.pop_front().unwrap());
             } else {
                 sorted.push(second.pop_front().unwrap());
@@ -63,7 +63,7 @@ fn merge<T, F>(comparison: F, first: Vec<T>, second: Vec<T>) -> Vec<T>
 }
 
 pub fn merge_sort<T, F>(list: Vec<T>, comparison: F) -> Vec<T>
-    where F: Fn(T, T) -> i64 {
+    where F: Fn(T, T) -> i64, T: Clone {
         if list.len() < 2 {
             // If there isn't anything to sort, don't
             return list
@@ -79,12 +79,12 @@ pub fn merge_sort<T, F>(list: Vec<T>, comparison: F) -> Vec<T>
             lists = lists
                 .chunks(2)
                 .into_iter()
-                .map(|xs| if xs.len() == 1 { xs[0] } else { merge(comparison, xs[0], xs[1]) })
+                .map(&|xs: &[Vec<T>]| if xs.len() == 1 { xs[0].clone() } else { merge(&comparison, xs[0].clone(), xs[1].clone()) })
                 .collect();
             // Merge down until we only have 1 list left
         }
 
-        lists[0]
+        lists[0].clone()
         // Return the remaining list
 }
 ```
@@ -140,4 +140,48 @@ I rejected this as an idea for uniformity and flexibility. It is possible sortin
 > **SQLite attempts to use an index to satisfy the ORDER BY clause of a query when possible**. When faced with the choice of using an index to satisfy WHERE clause constraints or satisfying an ORDER BY clause, SQLite does the same cost analysis described above and **chooses the index that it believes will result in the fastest answer**.
 - [SQLite's page on optimizations](https://www.sqlite.org/optoverview.html"), headings 9 and 10, emphasis mine
 
-however use of this would limit my ability to sort by conditions not contained in my database greatly. The prior example of searching works well here: SQLite does not implement a fuzzy searching algorithm so it would be impossible for me to use this sorting method for all cases
+however use of this would limit my ability to sort by conditions not contained in my database greatly. The prior example of searching works well here: SQLite does not implement a fuzzy searching algorithm so it would be impossible for me to use this sorting method for all cases. Additionally it would be a challenge for me to both use SQL-native sorting and retain [the checked nature of all database queries](https://github.com/Minion3665/TeaL/wiki/SQL)
+
+As an example, both naïve approaches simply do not compile
+
+```rust
+    pub async fn list_tasks(&mut self, column: &str) -> Result<Vec<Task>, Error> {
+        sqlx::query_as!(Task, "SELECT * FROM tasks ORDER BY ?", column)
+            .fetch_all(&mut self.connection)
+            .await
+    }
+```
+
+```
+    pub async fn list_tasks(&mut self, column: &str) -> Result<Vec<Task>, Error> {
+        sqlx::query_as!(Task, format("SELECT * FROM tasks ORDER BY {column}"))
+            .fetch_all(&mut self.connection)
+            .await
+    }
+```
+
+Rust cannot guarantee that this query will not fail at runtime, as it doesn't know that we will always pass in a valid column. Because of this, I'd to do something like this
+
+```rust
+    pub async fn list_tasks(&mut self) -> Result<Vec<Task>, Error> {
+        self.list_tasks_sorted("id").await
+    }
+    pub async fn list_tasks_sorted(&mut self, column: &str) -> Result<Vec<Task>, Error> {
+        sqlx::query_as(format!("SELECT * FROM tasks ORDER BY {column}").as_str())
+            .fetch_all(&mut self.connection)
+            .await
+    }
+```
+
+as well as deriving my task struct from `sqlx::FromRow`
+
+```rust
+#[derive(Debug,Clone,sqlx::FromRow)]
+pub struct Task {
+    pub id: i64, // IMPORTANT: This begins from 1, *not* 0
+    pub description: String,
+    pub complete: bool
+}
+```
+
+Notice that `sqlx::query_as` no longer has an `!` after it. This means that it is no longer checked against my development database at compile time, introducing the possibility of runtime errors.
