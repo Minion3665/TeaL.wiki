@@ -72,3 +72,16 @@ completion
   to see progress. It is understood that this is likely to be less than on some
   previous weeks as I have mock exams
 
+## Next week's tasks
+
+- As previously mentioned, I have mock exams so likely will not get that much
+  done
+- That being said, the most important tasks to complete right now are viewing
+  more task information and the ability to view subtasks in a tree view. I plan
+  to focus on these in this order over the next week
+- I do not have a week-by-week plan because *it is important for me to keep in
+  constant communication with my client rather than planning exactly what my
+  time is. I need the flexibility to continue adapting to their thoughts, and it
+  is their feedback which tells me whether I am progressing fast enough*. Don't
+  plan 6 weeks and find out at the end that you've done the wrong thing; fail
+  fast, friends
