@@ -25,24 +25,28 @@ quick additions where speed may be preferable to look & feel.
 
 <!-- spell-checker:words dealbreakers -->
 
-For my initial research, I spoke to all of my users and asked them what features
-were most important to them and what features would be dealbreakers if they were
-missing or present. Of the users I polled they fell into a few categories, which
-I've named by the most prominent user in each.
+Although I will only have a single client (**PineappleFan**) I have considered
+multiple stakeholders who could use my project. My client's decision is, of
+course, final no matter the desires of other stakeholders however in matters my
+client does not care about it is nice to support other use-cases.
 
-##### The users
+For my initial research, I spoke to all of my potential users and asked them
+what features were most important to them and what features would be
+dealbreakers if they were missing or present. Of the users I polled they fell
+into a few categories, which I've named by the most prominent user in each.
 
-<!-- spell-checker:words dogfooding -->
+##### The stakeholders
+
+**PineappleFan** is a user and my main client, and while they try to use GUIs
+where possible they always have a terminal near them. They don't want to spend
+time learning a new tool, so ease-of-first-time-use and quality of the TUI
+matters a lot to them.
 
 **SpyHoodle** is a power user. She likes simple pieces of software that do one
 thing and do it well. She has a specific way of organizing tasks that she likes
 ("Getting Things Done") and needs a task manager to allow her to use this
 workflow. She wants a task manager that is fast, native to her devices and
 private.
-
-**PineappleFan** is a user, and while they try to use GUIs where possible they
-always have a terminal near them. They don't want to spend time learning a new
-tool, so ease-of-first-time-use and quality of the TUI matters a lot to them.
 
 **RubyRed** is a user with similar complexity desires to PineappleFan. She finds
 it difficult to get into routines, so wants a task manager that is easy to use
@@ -54,7 +58,7 @@ extendable.
 
 ##### Taskwarrior
 
-<!-- spell-checker:words antifeature -->
+<!-- spell-checker:words antifeature,reimplements -->
 
 - Taskwarrior is a good program
 - However, it has a lot of features that are not all particularly easily
@@ -161,7 +165,7 @@ well with this goal.
 
 <!-- spell-checker:words Maddie,SpyHoodle,jimmybilly -->
 
-- Maddie (@SpyHoodle): My primary client, [#1 (spelling
+- Maddie (@SpyHoodle), [#1 (spelling
   fix)](https://github.com/Minion3665/TeaL/pull/1)
 - /u/jimmybilly100: [Provided me with a copy of Stanley easter
   egg](https://www.reddit.com/r/ProgrammerHumor/comments/xkfv92/comment/ipdta72/)
