@@ -153,9 +153,9 @@ well with this goal.
 5. Keep it intuitive. The TUI should be easy for new users to pick up[^2]
 6. Keep it documented. The CLI and TUI should both have documentation teaching
    you about how to use them[^1] [^2]
-7. Keep it simple. Do not add bloat features (like taskwarrior's calculator). If
+<!-- 7. Keep it simple. Do not add bloat features (like taskwarrior's calculator). If
    there is time for bloat features, instead develop a plugin system to allow
-   users to add their own bloat features[^1]
+   users to add their own bloat features[^1] -->
 
 [^1]: Feature for **SpyHoodle**
 [^2]: Feature for **PineappleFan**
