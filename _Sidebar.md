@@ -8,8 +8,8 @@
 
 # How it works
 
-- [How is state represented?](./State)
-- [How is SQL used?](./SQL)
+- [How is state represented?](State.md)
+- [How is SQL used?](SQL.md)
 - [What implementation decisions were made?](./Unused-ideas)
 
 # Licensing
