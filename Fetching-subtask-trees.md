@@ -5,7 +5,7 @@ Let's task a little about database design...
 ### The basics of relational data
 This is a relation:
 ;![[Pasted image 20230220153453.png]]
-A parent has an ID, and each child has a field which refers to the ID of the parent. When you want to fetch the children along with the parent you might do something like this...
+A parent has an ID, and each child has a field which refers to the ID of the parent. When you want to fetch the children along with the parent, you might do something like this...
 ```sql
 SELECT Parent.Name, Child.* FROM Child INNER JOIN Parent ON Child.ParentPrimaryKey = Parent.ParentPrimaryKey WHERE Parent.ParentPrimaryKey == 3
 ```
@@ -13,11 +13,11 @@ SELECT Parent.Name, Child.* FROM Child INNER JOIN Parent ON Child.ParentPrimaryK
 ### The task table
 At the current time of writing, this is what the task table looks like:
 ![[Pasted image 20230220153731.png]]
-Oh... it looks like *it refers to itself*. Well that's alright... we'll need to alias the table so the names don't collide but I'm sure that's fine...
+Oh... it looks like *the task table refers to itself, so tasks in the table can have other tasks as parents*. Well that's alright... we'll need to alias the table, so the names don't collide, but I'm sure that's fine...
 ```sql
 SELECT Parent.*, Child.* FROM tasks Child INNER JOIN tasks Parent ON Child.parent = Parent.id WHERE Parent.id == 3
 ```
-Well that wasn't so bad, was it? Except... what if our children have children? Well, we *could* do something like this...
+Well, that wasn't so bad, was it? Except... what if our children have children? Well, we *could* do something like this...
 ```sql
 BEGIN EXCLUSIVE; -- avoid data races
 
@@ -42,12 +42,12 @@ WITH RECURSIVE subtask_tree AS (
 )
 SELECT * FROM subtask_tree
 ```
-Let's break this down shall we?
+Let's break this down, shall we?
 
 ```sql
 WITH RECURSIVE subtask_tree AS
 ```
-"I'm defining a recursive tree which you should call subtask_tree for the rest of the statement"
+"I'm defining a recursive tree, which you should call subtask_tree for the rest of the statement"
 
 ```sql
 		SELECT *
@@ -59,25 +59,25 @@ WITH RECURSIVE subtask_tree AS
 ```sql
 	UNION
 ```
-"do this query with another one and give me the results for both of them"
+"do this query alongside another query and give me the results for both of them"
 
 ```sql
 		SELECT subtasks.*
 		FROM tasks subtasks
 ```
-"select all of the tasks, call the table subtasks so that I don't mix it with the tasks from before"
+"select all the tasks, call the table subtasks so that I don't mix it with the tasks from before"
 
 ```sql
 	INNER JOIN subtask_tree ON subtask_tree.id = subtasks.parent
 ```
-"get the child tasks of the subtree task" (remember we're running this recursively so this will be run for those child tasks too, and the children of the children, etc.)
+"get the child tasks of the subtree task" (remember we're running this recursively, so this will be run for those child tasks too, and the children of the children, etc.)
 
 ```sql
 SELECT * FROM subtask_tree
 ```
 "finally, select all the tasks in our tree"
 
-*phew, so we're done right? well, maybe...*
+*Phew, so we're done, right? Well, maybe...*
 
 ### Constructing the tree
 Let's run the query in an SQLite shell:
@@ -145,9 +145,9 @@ SELECT * FROM subtask_tree;
 +----+-------------+----------+--------+
 sqlite> 
 ```
-Again, the right tasks, but how do we use this? If I'm on task 4 and want to get its children that's still a search for tasks... it's better but not great.
+Again, the right tasks, but how do we use this? If I'm on task 4 and want to get its children, that's still a search for tasks... it's better but not great.
 
-In rust this result is represented like so:
+In rust, this result is represented like so:
 ```rust
 pub struct Task {
     pub id: i64,
@@ -200,8 +200,26 @@ impl<'a> From<TaskAndChildTrees<'a>> for TaskTree {
     }
 }
 ```
-Let's assume that we have a task and all of the branches that need to go under it in the tree. In that case we can take the data from the task and just... add it to the tree
+Let's assume that we have a task and all the branches that need to go under it in the tree. In that case, we can take the data from the task and just... add it to the tree, supplying the children to fill the children field.
 
+Now how about if we have a task as well as a map of parents to tasks. Here's what that might look like:[^2]
+```rust
+TaskAndChildMap {
+	task: Task0,
+	child_map: hashmap!{
+	    0 => vec![Task1, Task2],
+	    1 => vec![Task3],
+	    2 => vec![Task4],
+	},
+	level: 0,
+};
+```
+
+[^2]: This snippet uses maplit, a rust crate which provides a hashmap macro. It isn't used in my NEA, but [rust has no construct to represent a literal hashmap](https://stackoverflow.com/a/44419826/12293760)
+
+Firstly, it's important to recognize that we don't need to convert all the way to a `TaskTree`, it is enough to convert to a `TaskAndChildTrees` because we already know how to convert that to a `TaskTree`.
+
+With that in mind:
 ```rust
 impl<'a, 'b> From<TaskAndChildMap<'a, 'b>> for TaskTree {
     fn from(
@@ -214,7 +232,7 @@ impl<'a, 'b> From<TaskAndChildMap<'a, 'b>> for TaskTree {
                 .unwrap_or(&Vec::<Task>::default())
                 .into_iter()
                 .map(|task| TaskAndChildMap {
-                    task: task_and_child_map.task, 
+                    task: task, 
                     child_map: &task_and_child_map.child_map,
                     level: task_and_child_map.level + 1
                 }.into())
@@ -224,19 +242,9 @@ impl<'a, 'b> From<TaskAndChildMap<'a, 'b>> for TaskTree {
     }
 }
 ```
+We create a new `TaskAndChildTrees`, passing in the task from the child map and the level that we're currently on. Then for each of the child trees, we get the task and create another `TaskAndChildMap` which we instantly call `.into()` on, converting it to a `TaskTree`.
 
-Now how about if we have a task as well as a map of parents to tasks. Here's what that map might look like:[^2]
-```rust
-hashmap!{
-    0 => vec![Task1, Task2],
-    1 => vec![Task3],
-    2 => vec![Task4],
-};
-```
-In this example, 
-
-[^2]: This snippet uses maplit, a rust crate which provides a hashmap macro. It isn't used in my NEA but [rust has no construct to represent a literal hashmap](https://stackoverflow.com/a/44419826/12293760)
-
+Finally, let's see the full conversion from `Vec<Task>` to `TaskTree`
 ```rust
 impl TryFrom<Vec<Task>> for TaskTree {
     type Error = Report;
@@ -247,7 +255,10 @@ impl TryFrom<Vec<Task>> for TaskTree {
         let mut children: HashMap<i64, Vec<Task>> = HashMap::default();
 
         let mut task_ids = Vec::<i64>::new();
+```
+We define try_from and create a few variables that we'll populate later
 
+```rust
         for task in tasks.clone() {
             task_ids.push(task.id);
             match task.parent {
@@ -262,7 +273,10 @@ impl TryFrom<Vec<Task>> for TaskTree {
                 }
             }
         }
+```
+We iterate through the task list to save the root task and make sure there is not more than 1. If there's a task without a parent, we know for sure that it's the root task...
 
+```rust
         match root {
             None => {
                 for task in tasks {
@@ -278,6 +292,10 @@ impl TryFrom<Vec<Task>> for TaskTree {
                 }
                 Err(Report::msg("No root task found"))
             }
+```
+Sometimes there won't be a root task by that method. If you select a subtask we should still render it, but there will not be a root. We find a task whose parent wasn't in that list to make sure, converting it through `TaskAndChildMap` if there is one. If we still don't get a root task, we must conclude that there are cycles and return an error.
+
+```rust
             Some(root) => Ok(TaskAndChildMap {
                 task: &root,
                 child_map: &children,
@@ -287,5 +305,6 @@ impl TryFrom<Vec<Task>> for TaskTree {
     }
 }
 ```
+If we found a root task the first time around, we'll do a similar conversion through `TaskAndChildMap` and return the result.
 
-[^1]: In SQLx, the question mark denotes a parameter which we can fill in using rust at runtime. The parameter is properly scrubbed for SQL injection making this by far my best way to provide parameters to SQL
+[^1]: In SQLx, the question mark denotes a parameter which we can fill in using rust at runtime. The parameter is properly scrubbed for SQL injection, making this by far my best way to provide parameters to SQL
