@@ -4,16 +4,38 @@
     "type": "split",
     "children": [
       {
-        "id": "c5858046cd879fd8",
+        "id": "920e4371f2f570ab",
         "type": "tabs",
         "children": [
           {
-            "id": "d72e78abb4553279",
+            "id": "1b58982caab63f9c",
+            "type": "leaf",
+            "state": {
+              "type": "excalidraw",
+              "state": {
+                "file": "Structs.excalidraw.md"
+              }
+            }
+          },
+          {
+            "id": "dd6d7471dba31f2d",
             "type": "leaf",
             "state": {
               "type": "markdown",
               "state": {
-                "file": "Box-drawing.md",
+                "file": "All-NEA-Compiled.md",
+                "mode": "source",
+                "source": false
+              }
+            }
+          },
+          {
+            "id": "aa28b9fa3422ba8e",
+            "type": "leaf",
+            "state": {
+              "type": "markdown",
+              "state": {
+                "file": "SQL.md",
                 "mode": "source",
                 "source": false
               }
@@ -85,7 +107,7 @@
             "state": {
               "type": "backlink",
               "state": {
-                "file": "Box-drawing.md",
+                "file": "Structs.excalidraw.md",
                 "collapseAll": false,
                 "extraContext": false,
                 "sortOrder": "alphabetical",
@@ -102,7 +124,7 @@
             "state": {
               "type": "outgoing-link",
               "state": {
-                "file": "Box-drawing.md",
+                "file": "Structs.excalidraw.md",
                 "linksCollapsed": false,
                 "unlinkedCollapsed": true
               }
@@ -125,7 +147,7 @@
             "state": {
               "type": "outline",
               "state": {
-                "file": "Box-drawing.md"
+                "file": "Structs.excalidraw.md"
               }
             }
           }
@@ -148,18 +170,29 @@
       "obsidian-excalidraw-plugin:Create new drawing": false
     }
   },
-  "active": "d72e78abb4553279",
+  "active": "1b58982caab63f9c",
   "lastOpenFiles": [
+    "Pasted image 20230207153612.png",
+    "Pasted image 20230222121216 1.png",
+    "Pasted image 20230308121817.png",
+    "box-drawing-example.png",
     "Fetching-subtask-trees.md",
-    "modnotes.private.md",
+    "All-NEA-Compiled.md",
+    "SQL.md",
+    "Box-drawing.md",
+    "State.md",
     "CLI-usage.md",
+    "NEA-Analysis.md",
+    "box-drawing-indents-only.png",
+    "_Sidebar.md",
     "Unused-ideas.md",
     "TUI-usage.md",
-    "State.md",
-    "SQL.md",
-    "Filtering-and-sorting-tasks.md",
     "Design-concessions.md",
-    "Box-drawing.md",
-    "box-drawing-example.png"
+    "Structs.excalidraw.md",
+    "struct_diagram.md",
+    "Structs.md",
+    "Home.md",
+    "Filtering-and-sorting-tasks.md",
+    "modnotes.private.md"
   ]
 }

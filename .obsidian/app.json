@@ -1,3 +1,21 @@
 {
-  "alwaysUpdateLinks": true
+  "alwaysUpdateLinks": true,
+  "spellcheckDictionary": [
+    "SQLx",
+    "maplit",
+    "hashmap",
+    "hashmap",
+    "Levenshtein",
+    "levenshtein",
+    "\n\n##",
+    "enums",
+    "TeaL"
+  ],
+  "pdfExportSettings": {
+    "includeName": true,
+    "pageSize": "Letter",
+    "landscape": false,
+    "margin": "0",
+    "downscalePercent": 100
+  }
 }

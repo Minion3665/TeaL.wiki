@@ -211,7 +211,54 @@ Fuzzy matcher is efficient: [it uses a modified version of the Smith-Waterman al
 ### Alternative implementations
 
 #### A custom search score implementation
+One way to score tasks would be through [Levenshtein distance](https://en.wikipedia.org/wiki/Levenshtein_distance), a method of seeing how far apart two strings are by how many edits would need to be made to get from one to the other. Wikipedia gives a trivial implementation image here reproduced:
+![[Pasted image 20230308121817.png]]
+As you can see, this is not particularly difficult to implement - here's my implementation in rust.
+```rust
+pub fn levenshtein(a: &str, b: &str) -> usize {
+	if a.len() == 0 {
+		return b.len();
+	}
+	if b.len() == 0 {
+		return a.len();
+	}
+	let mut a_iter = a.chars();
+	let mut b_iter = b.chars();
 
+	let a_head = a_iter.next();
+	let b_head = b_iter.next();
+	let a_tail: &str = &a_iter.collect::<String>();
+	let b_tail: &str = &b_iter.collect::<String>();
+
+	if a_head == b_head {
+		return levenshtein(a_tail, b_tail);
+	}
+	
+	1 + [
+		levenshtein(a_tail, b),
+		levenshtein(a, b_tail),
+		levenshtein(a_tail, b_tail),
+	].iter().min().unwrap()
+}
 ```
+This is implemented with an identical algorithm to the Wikipedia image above, although we do need to use iterators in order to get the head and tail of the word.
+
+I put this into a file with a small main function as a test before putting it into my project:
+```rust
+pub fn main() {
+  println!("Distance Skyler <-> Grey: {}", levenshtein("Skyler", "Grey"));
+  println!("Distance TeaL <-> Task List: {}", levenshtein("TeaL", "Task List"));
+  println!("Distance NEA <-> Grade A*: {}", levenshtein("NEA", "Grade A*"));
+}
+```
+```bash
+$ rustc -o main main.rs
+$ ./main
+Distance Skyler <-> Grey: 5
+Distance TeaL <-> Task List: 7
+Distance NEA <-> Grade A*: 7
+```
+As you can see, it works! This is exactly what we'd expect... except it's really, really slow. As the number of tasks scales up, you need to run the score function once per task. Each call of the levenshtein distance function has the potential to call 3 more instances of itself. It might be possible to use [Levenshtein automaton](https://en.wikipedia.org/wiki/Levenshtein_automaton) to fix this problem, however it would still penalize short search strings unnecessarily as a shorter string needs more characters added to get to the final result. Because of these problems I asked my client which they would prefer and they decided I should focus on adding other features rather than spending time on a poorer search algorithm than I could get from a library.
+
 
 (see also: [Wikipedia: "Smith-Waterman algorithm"](https://en.wikipedia.org/wiki/Smith%E2%80%93Waterman_algorithm))
